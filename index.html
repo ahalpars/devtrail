@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182822">
+  <meta name="description" content="A local-first work journal for developers.">
+  <title>Devtrail — Developer work journal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Devtrail home"><span class="brand-mark" aria-hidden="true">↗</span> Devtrail<span class="brand-period" aria-hidden="true">.</span></a>
+      <nav aria-label="Dashboard">
+        <a href="#overview"><span aria-hidden="true">◫</span> Overview</a>
+        <a href="#journal"><span aria-hidden="true">☷</span> Work log</a>
+      </nav>
+      <p class="local"><span aria-hidden="true"></span> Saved in this browser</p>
+    </aside>
+
+    <main id="main">
+      <header class="intro" id="overview">
+        <div>
+          <p class="eyebrow" id="today"></p>
+          <h1>Your work journal<span>.</span></h1>
+          <p class="subtitle">See where your time went and what you shipped.</p>
+        </div>
+        <button class="button primary" id="add-entry" type="button"><span aria-hidden="true">＋</span> Log work</button>
+      </header>
+
+      <section class="stats" aria-label="Work summary">
+        <article class="stat">
+          <p>Time logged</p><strong id="total-time">0m</strong><span>All entries</span>
+        </article>
+        <article class="stat">
+          <p>Shipped</p><strong id="shipped-count">0</strong><span>Completed entries</span>
+        </article>
+        <article class="stat">
+          <p>Projects</p><strong id="project-count">0</strong><span>With logged work</span>
+        </article>
+      </section>
+
+      <section class="panel activity" aria-labelledby="activity-title">
+        <header class="panel-heading">
+          <div><h2 id="activity-title">Activity</h2><p>Time logged each day</p></div>
+          <p class="range" id="chart-range">Last 7 days</p>
+        </header>
+        <div class="chart" id="chart" role="list" aria-label="Time logged over the last seven days"></div>
+      </section>
+
+      <section class="panel journal" id="journal" aria-labelledby="journal-title">
+        <header class="panel-heading">
+          <div><h2 id="journal-title">Work log</h2><p id="entry-count"></p></div>
+          <button type="button" class="button secondary" id="export"><span aria-hidden="true">↓</span> Export CSV</button>
+        </header>
+        <div class="filters">
+          <div class="search">
+            <span aria-hidden="true">⌕</span><label class="sr-only" for="search">Search entries</label>
+            <input type="search" id="search" placeholder="Search entries…">
+          </div>
+          <label class="sr-only" for="filter">Filter by status</label>
+          <select id="filter">
+            <option value="">All statuses</option>
+            <option value="shipped">Shipped</option>
+            <option value="in-progress">In progress</option>
+            <option value="blocked">Blocked</option>
+          </select>
+        </div>
+        <ul class="entries" id="entries"></ul>
+        <p class="empty" id="empty" hidden></p>
+        <div class="demo" id="demo" hidden><span>Sample entries are included so you can explore the journal.</span> <button type="button" id="clear-demo">Remove sample entries</button></div>
+      </section>
+      <p class="status" id="status" role="status"></p>
+    </main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="entry-form">
+      <header class="panel-heading"><h2 id="editor-title">Log work</h2><button type="button" class="icon-button" id="close-editor" aria-label="Close">×</button></header>
+      <label for="entry-title">What did you work on?</label>
+      <input id="entry-title" name="title" maxlength="100" required autofocus>
+      <label for="entry-project">Project</label>
+      <input id="entry-project" name="project" maxlength="60" list="project-names" required>
+      <datalist id="project-names"></datalist>
+      <div class="field-grid">
+        <div><label for="entry-date">Date</label><input type="date" id="entry-date" name="date" required></div>
+        <div><label for="entry-minutes">Minutes</label><input type="number" id="entry-minutes" name="minutes" min="1" max="1440" required></div>
+      </div>
+      <label for="entry-status">Status</label>
+      <select id="entry-status" name="status">
+        <option value="in-progress">In progress</option>
+        <option value="shipped">Shipped</option>
+        <option value="blocked">Blocked</option>
+      </select>
+      <label for="entry-notes">Notes <span>(optional)</span></label>
+      <textarea id="entry-notes" name="notes" maxlength="1000" rows="3"></textarea>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <footer class="form-actions">
+        <button type="button" class="button danger" id="delete-entry" hidden>Delete</button>
+        <button type="submit" class="button primary">Save entry</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
