@@ -1,6 +1,7 @@
 "use strict";
 
 const storageKey = "devtrail.entries.v1";
+const timerKey = "devtrail.timer.v1";
 const statuses = { shipped: "Shipped", "in-progress": "In progress", blocked: "Blocked" };
 const dateFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
 const weekdayFormat = new Intl.DateTimeFormat("en", { weekday: "short" });
@@ -9,7 +10,9 @@ const byId = (id) => document.getElementById(id);
 const form = byId("entry-form");
 const editor = byId("editor");
 let editingId = null;
+let editorTimerId = null;
 let entries = loadEntries();
+let timer = loadTimer();
 
 function localDate(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -168,6 +171,8 @@ function render() {
   renderSummary();
   renderChart();
   renderEntries();
+  const workMinutes = entries.reduce((total, entry) => total + (entry.sample ? 0 : entry.minutes), 0);
+  renderRestoration(workMinutes);
 }
 
 function showFormError(message) {
@@ -175,8 +180,9 @@ function showFormError(message) {
   byId("form-error").hidden = false;
 }
 
-function openEditor(entry) {
+function openEditor(entry, session) {
   editingId = entry?.id ?? null;
+  editorTimerId = session?.id ?? null;
   form.reset();
   byId("form-error").hidden = true;
   byId("editor-title").textContent = entry ? "Edit entry" : "Log work";
@@ -184,7 +190,7 @@ function openEditor(entry) {
   byId("entry-title").value = entry?.title ?? "";
   byId("entry-project").value = entry?.project ?? "";
   byId("entry-date").value = entry?.date ?? localDate(new Date());
-  byId("entry-minutes").value = entry?.minutes ?? "";
+  byId("entry-minutes").value = entry?.minutes ?? session?.minutes ?? "";
   byId("entry-status").value = entry?.status ?? "in-progress";
   byId("entry-notes").value = entry?.notes ?? "";
   editor.showModal();
@@ -202,7 +208,7 @@ form.addEventListener("submit", (event) => {
   }
 
   const entry = {
-    id: editingId ?? globalThis.crypto.randomUUID(),
+    id: editingId ?? editorTimerId ?? globalThis.crypto.randomUUID(),
     title,
     project,
     date: data.get("date"),
@@ -210,9 +216,19 @@ form.addEventListener("submit", (event) => {
     status: data.get("status"),
     notes: data.get("notes").trim(),
   };
-  const next = editingId ? entries.map((item) => item.id === editingId ? entry : item) : [...entries, entry];
+  const next = entries.some(({ id }) => id === entry.id)
+    ? entries.map((item) => item.id === entry.id ? entry : item)
+    : [...entries, entry];
+  const previousStage = byId("world-unlock").textContent;
   if (saveEntries(next)) {
-    byId("status").textContent = editingId ? "Entry updated." : "Entry saved.";
+    if (editorTimerId && timer.id === editorTimerId) {
+      timer = emptyTimer();
+      saveTimer(timer);
+      renderTimer();
+    }
+    const stage = byId("world-unlock").textContent;
+    const message = editingId ? "Entry updated." : "Entry saved.";
+    byId("status").textContent = previousStage === stage ? message : `${message} Riverbend: ${stage}.`;
     editor.close();
     focusEntry(editingId);
   }
@@ -246,6 +262,67 @@ function exportEntries() {
   byId("status").textContent = "CSV export started.";
 }
 
+function emptyTimer() {
+  return { id: null, startedAt: null, elapsed: 0 };
+}
+
+function loadTimer() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(timerKey));
+    if (saved?.id && !entries.some(({ id }) => id === saved.id)) return saved;
+  } catch {
+    return emptyTimer();
+  }
+  return emptyTimer();
+}
+
+function saveTimer(next) {
+  try {
+    localStorage.setItem(timerKey, JSON.stringify(next));
+    timer = next;
+    return true;
+  } catch {
+    byId("status").textContent = "Could not save the timer in this browser.";
+    return false;
+  }
+}
+
+function elapsedTime() {
+  return timer.elapsed + (timer.startedAt === null ? 0 : Math.max(0, Date.now() - timer.startedAt));
+}
+
+function renderTimer() {
+  const seconds = Math.floor(elapsedTime() / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const clock = [Math.floor(seconds / 60) % 60, seconds % 60];
+  if (hours > 0) clock.unshift(hours);
+  const value = clock.map((part) => String(part).padStart(2, "0")).join(":");
+  if (byId("timer-clock").textContent !== value) byId("timer-clock").textContent = value;
+  byId("timer-toggle").textContent = timer.startedAt !== null ? "Pause" : timer.id ? "Resume" : "Start timer";
+  byId("timer-log").disabled = seconds < 1;
+  byId("timer-reset").hidden = !timer.id;
+}
+
+byId("timer-toggle").addEventListener("click", () => {
+  const next = timer.startedAt === null
+    ? { ...timer, id: timer.id ?? globalThis.crypto.randomUUID(), startedAt: Date.now() }
+    : { ...timer, startedAt: null, elapsed: elapsedTime() };
+  if (saveTimer(next)) renderTimer();
+});
+byId("timer-log").addEventListener("click", () => {
+  const elapsed = elapsedTime();
+  if (!saveTimer({ ...timer, startedAt: null, elapsed })) return;
+  renderTimer();
+  const minutes = Math.min(1440, Math.max(1, Math.floor(elapsed / 60000)));
+  openEditor(null, { id: timer.id, minutes });
+});
+byId("timer-reset").addEventListener("click", () => {
+  if (saveTimer(emptyTimer())) {
+    renderTimer();
+    byId("timer-toggle").focus();
+  }
+});
+
 byId("add-entry").addEventListener("click", () => openEditor());
 byId("close-editor").addEventListener("click", () => editor.close());
 byId("search").addEventListener("input", renderEntries);
@@ -271,7 +348,7 @@ byId("delete-entry").addEventListener("click", () => {
 });
 
 function updateNav() {
-  const section = location.hash === "#journal" ? "#journal" : "#overview";
+  const section = ["#journal", "#world"].includes(location.hash) ? location.hash : "#overview";
   for (const link of document.querySelectorAll(".sidebar nav a")) {
     if (link.hash === section) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -279,6 +356,18 @@ function updateNav() {
 }
 
 window.addEventListener("hashchange", updateNav);
+window.addEventListener("storage", (event) => {
+  if (event.key === storageKey) {
+    entries = loadEntries();
+    render();
+  }
+  if (event.key === timerKey) {
+    timer = loadTimer();
+    renderTimer();
+  }
+});
 updateNav();
 byId("today").textContent = todayFormat.format(new Date());
 render();
+renderTimer();
+setInterval(renderTimer, 250);

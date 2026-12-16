@@ -2,6 +2,8 @@
 
 Devtrail is a local-first work journal for developers. Log a work session, see how much time you spent over the last seven days, and keep track of what shipped.
 
+[Open the live demo](https://ahalpars.github.io/devtrail/)
+
 ## Run locally
 
 Open `index.html` in a modern desktop browser. The app has no dependencies, build step, or backend.
@@ -11,6 +13,8 @@ To publish it as a GitHub Pages demo, push this folder to a repository. In the r
 ## Features
 
 - Add, edit, and delete entries with a project, date, duration, status, and optional notes.
+- Start or pause a focus timer, then send the elapsed time to the entry form. A running timer survives a page reload.
+- Restore Riverbend as your logged time reaches 25, 75, 150, and 250 minutes. Each milestone changes the illustration. Progress reflects your saved work entries and excludes sample entries.
 - See all-time totals and a daily chart for the last seven calendar days.
 - Search titles, project names, and notes, or filter by status.
 - Export all entries as a UTF-8 CSV.
@@ -25,3 +29,4 @@ Entries live in the browser’s `localStorage`. Each browser profile and site ad
 | `index.html` | Dashboard and work entry dialog |
 | `styles.css` | Responsive layout and chart styling |
 | `app.js` | Entry editing, summaries, filters, storage, and CSV export |
+| `world.js` | Restoration milestones and the Riverbend illustration |

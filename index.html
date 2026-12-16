@@ -7,6 +7,7 @@
   <meta name="description" content="A local-first work journal for developers.">
   <title>Devtrail — Developer work journal</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="world.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
       <a class="brand" href="#overview" aria-label="Devtrail home"><span class="brand-mark" aria-hidden="true">↗</span> Devtrail<span class="brand-period" aria-hidden="true">.</span></a>
       <nav aria-label="Dashboard">
         <a href="#overview"><span aria-hidden="true">◫</span> Overview</a>
+        <a href="#world"><span aria-hidden="true">✧</span> Riverbend</a>
         <a href="#journal"><span aria-hidden="true">☷</span> Work log</a>
       </nav>
       <p class="local"><span aria-hidden="true"></span> Saved in this browser</p>
@@ -30,6 +32,33 @@
         </div>
         <button class="button primary" id="add-entry" type="button"><span aria-hidden="true">＋</span> Log work</button>
       </header>
+
+      <section class="world panel" id="world" aria-labelledby="world-title">
+        <header class="panel-heading world-heading">
+          <div><h2 id="world-title">Riverbend</h2><p>Log work to restore the neighborhood.</p></div>
+          <p class="range" id="world-stage"></p>
+        </header>
+        <canvas id="world-scene" width="1000" height="320" aria-hidden="true"></canvas>
+        <div class="world-details">
+          <div>
+            <strong id="world-unlock"></strong>
+            <p id="world-description"></p>
+          </div>
+          <div class="world-progress">
+            <progress id="world-meter" aria-label="Progress toward the next restoration milestone"></progress>
+            <p id="world-next"></p>
+          </div>
+        </div>
+        <div class="timer">
+          <div class="timer-readout">
+            <span>Focus timer</span>
+            <output id="timer-clock" aria-label="Elapsed time" aria-live="off">00:00</output>
+          </div>
+          <button class="button primary" id="timer-toggle" type="button">Start timer</button>
+          <button class="button secondary" id="timer-log" type="button" disabled>Log session</button>
+          <button class="timer-reset" id="timer-reset" type="button" hidden>Reset</button>
+        </div>
+      </section>
 
       <section class="stats" aria-label="Work summary">
         <article class="stat">
