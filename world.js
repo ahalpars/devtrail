@@ -8,6 +8,93 @@ const restoration = [
   { minutes: 250, name: "Thriving neighborhood", detail: "Homes are lit, gardens are blooming, and the riverside is gathering again." },
 ];
 
+const restorationKey = "devtrail.restoration.v1";
+const minutesPerCredit = 25;
+const neighborhoodProjects = [
+  { id: "park", cost: 2, name: "Orchard Park", proposal: "Turn the vacant lot into an orchard with benches and shade.", completed: "The orchard is open. Fruit trees and seating fill the old vacant lot." },
+  { id: "bridge", cost: 4, name: "Footbridge", proposal: "Build a wooden crossing to connect both sides of the river.", completed: "Neighbors can now cross the river on the new footbridge." },
+  { id: "wetland", cost: 6, name: "Reed Beds", proposal: "Plant native reeds and give river birds a place to return.", completed: "Native reeds line the water, and birds have returned to the shore." },
+  { id: "market", cost: 8, name: "Night Market", proposal: "Open a lantern-lit market for local growers and makers.", completed: "The riverside market lights up with stalls and lanterns." },
+];
+let selectedProject = neighborhoodProjects[0];
+
+function restoredProjects() {
+  const saved = JSON.parse(localStorage.getItem(restorationKey) ?? "[]");
+  if (!Array.isArray(saved)) throw new TypeError("Invalid restoration state");
+  return new Set(neighborhoodProjects.filter(({ id }) => saved.includes(id)).map(({ id }) => id));
+}
+
+function projectBalance(minutes, built) {
+  const spent = neighborhoodProjects.reduce((total, project) => total + (built.has(project.id) ? project.cost : 0), 0);
+  return Math.floor(minutes / minutesPerCredit) - spent;
+}
+
+function renderProjects(minutes, built) {
+  const balance = projectBalance(minutes, built);
+  for (const { id, name } of neighborhoodProjects) {
+    const completed = built.has(id);
+    for (const prefix of ["pin", "project"]) {
+      const button = document.getElementById(`${prefix}-${id}`);
+      button.setAttribute("aria-pressed", String(selectedProject.id === id));
+      button.dataset.restored = String(completed);
+      button.setAttribute("aria-label", completed ? `${name}, restored` : name);
+    }
+  }
+  const { id, name, cost, proposal, completed } = selectedProject;
+  const isBuilt = built.has(id);
+  const restore = document.getElementById("restore-project");
+  document.getElementById("restoration-count").textContent = `${built.size} of ${neighborhoodProjects.length} restored`;
+  document.getElementById("restoration-balance").textContent = `${Math.max(0, balance)} credits`;
+  document.getElementById("project-name").textContent = name;
+  document.getElementById("project-description").textContent = isBuilt ? completed : proposal;
+  restore.textContent = isBuilt ? "Restored" : `Restore · ${cost} credits`;
+  restore.disabled = isBuilt || balance < cost;
+
+  let hint = "Earn 1 credit per 25 minutes of logged work.";
+  if (built.size === neighborhoodProjects.length) hint = "Every neighborhood project is complete.";
+  else if (!isBuilt && balance < cost) {
+    const minutesNeeded = (cost - balance) * minutesPerCredit - minutes % minutesPerCredit;
+    hint += ` Log ${minutesNeeded}m more to fund this project.`;
+  }
+  document.getElementById("restoration-hint").textContent = hint;
+}
+
+function initializeRestoration(getMinutes) {
+  const feedback = document.getElementById("restoration-feedback");
+  for (const project of neighborhoodProjects) {
+    for (const prefix of ["pin", "project"]) {
+      document.getElementById(`${prefix}-${project.id}`).addEventListener("click", () => {
+        selectedProject = project;
+        feedback.textContent = "";
+        renderRestoration(getMinutes());
+      });
+    }
+  }
+  document.getElementById("restore-project").addEventListener("click", async () => {
+    const project = selectedProject;
+    const purchase = () => {
+      const minutes = getMinutes();
+      const built = restoredProjects();
+      if (built.has(project.id) || projectBalance(minutes, built) < project.cost) {
+        renderRestoration(minutes);
+        return;
+      }
+      built.add(project.id);
+      localStorage.setItem(restorationKey, JSON.stringify([...built]));
+      renderRestoration(minutes);
+      document.getElementById(`project-${project.id}`).focus({ preventScroll: true });
+      feedback.textContent = `${project.name} restored.`;
+    };
+    try {
+      const locks = globalThis.navigator?.locks;
+      if (locks) await locks.request(restorationKey, purchase);
+      else purchase();
+    } catch {
+      feedback.textContent = "Could not save this project in your browser.";
+    }
+  });
+}
+
 function renderRestoration(minutes) {
   const level = restoration.findLastIndex((stage) => stage.minutes <= minutes);
   const stage = restoration[level];
@@ -21,10 +108,17 @@ function renderRestoration(minutes) {
     : "All restoration milestones reached";
   meter.max = next ? next.minutes - stage.minutes : 1;
   meter.value = next ? minutes - stage.minutes : 1;
-  drawRiverbend(document.getElementById("world-scene").getContext("2d"), level);
+  let built;
+  try {
+    built = restoredProjects();
+  } catch {
+    built = new Set();
+  }
+  renderProjects(minutes, built);
+  drawRiverbend(document.getElementById("world-scene").getContext("2d"), level, built);
 }
 
-function drawRiverbend(ctx, level) {
+function drawRiverbend(ctx, level, built) {
   if (!ctx) return;
   const [sky, horizon, hill, ground, water, bank] = [
     ["#aca497", "#d9c2a7", "#8b8979", "#92886b", "#536b62", "#b0a17d"],
@@ -138,5 +232,55 @@ function drawRiverbend(ctx, level) {
     polygon([[638, 269], [676, 269], [665, 276], [646, 276]], "#eee5c7");
     polygon([[656, 246], [656, 267], [641, 267]], "#fff1ca");
     polygon([[659, 251], [672, 267], [659, 267]], "#d18466");
+  }
+
+  if (built.has("park")) {
+    ellipse(105, 246, 67, 17, "#6d9c57");
+    for (const [x, y] of [[64, 246], [98, 234], [134, 247]]) {
+      rectangle(x - 2, y - 26, 5, 26, "#6f4c35");
+      ellipse(x, y - 23, 16, 17, "#39744e");
+      ellipse(x - 4, y - 27, 12, 11, "#7da354");
+      ellipse(x - 7, y - 23, 3, 3, "#f4ac61");
+      ellipse(x + 5, y - 26, 3, 3, "#ed7457");
+    }
+    rectangle(108, 247, 24, 5, "#dfb282");
+    rectangle(111, 251, 3, 5, "#6f4c35");
+    rectangle(125, 251, 3, 5, "#6f4c35");
+  }
+  if (built.has("bridge")) {
+    polygon([[493, 216], [612, 201], [636, 219], [516, 237]], "#574538");
+    polygon([[493, 210], [612, 196], [633, 213], [514, 229]], "#c39b66");
+    polygon([[493, 209], [612, 194], [612, 198], [493, 214]], "#6f5140");
+    polygon([[511, 225], [630, 209], [631, 213], [511, 230]], "#6f5140");
+    for (const [x, y] of [[493, 198], [527, 194], [567, 189], [610, 183], [513, 214], [551, 209], [600, 202], [628, 198]]) {
+      rectangle(x, y, 4, 13, "#6f5140");
+    }
+    polygon([[493, 199], [613, 184], [613, 188], [493, 203]], "#eee2ba");
+    polygon([[513, 214], [632, 198], [632, 202], [513, 218]], "#eee2ba");
+  }
+  if (built.has("wetland")) {
+    for (const [x, y] of [[743, 253], [760, 267], [779, 282], [799, 293], [823, 307]]) {
+      ellipse(x, y, 20, 5, "#59835e");
+      for (const offset of [-9, 0, 8]) {
+        polygon([[x + offset - 2, y], [x + offset - 5, y - 24], [x + offset + 3, y]], "#315e4d");
+        rectangle(x + offset - 2, y - 19, 4, 7, "#956643");
+      }
+    }
+    ellipse(731, 284, 10, 4, "#f0e9d4");
+    ellipse(739, 278, 4, 5, "#f0e9d4");
+    polygon([[741, 277], [749, 279], [741, 280]], "#dda65a");
+  }
+  if (built.has("market")) {
+    for (const [x, y, stripe] of [[803, 235, "#ad5f48"], [853, 250, "#487569"], [913, 254, "#a26a52"]]) {
+      ellipse(x + 20, y + 7, 25, 6, "#18392e33");
+      rectangle(x, y - 18, 39, 24, "#694e3c");
+      rectangle(x + 3, y - 15, 33, 14, "#f7d18b");
+      polygon([[x - 6, y - 13], [x + 2, y - 28], [x + 36, y - 28], [x + 45, y - 13]], "#e6c994");
+      for (const offset of [0, 15, 30]) {
+        polygon([[x + offset - 3, y - 13], [x + offset + 3, y - 28],
+          [x + offset + 9, y - 28], [x + offset + 4, y - 13]], stripe);
+      }
+      ellipse(x + 18, y - 7, 6, 4, "#fff1b9");
+    }
   }
 }

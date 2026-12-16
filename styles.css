@@ -81,6 +81,59 @@ h1 span { color: #477a54; }
 .world { padding: 0; overflow: hidden; }
 .world-heading { padding: 17px 22px 13px; }
 #world-scene { display: block; width: 100%; height: auto; aspect-ratio: 25 / 8; background: #d2c4a5; }
+.world-map { position: relative; }
+.world-pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  width: 31px;
+  height: 31px;
+  border: 2px solid #f0efe3;
+  border-radius: 50%;
+  background: #182822;
+  color: #fff;
+  box-shadow: 0 2px 8px #19261f55;
+  font-size: 12px;
+  font-weight: 750;
+}
+.world-pin[aria-pressed="true"], .world-pin:hover { background: #c7eb9e; color: #182822; }
+.world-pin[data-restored="true"] { border-color: #caeea3; }
+.restoration-board { display: grid; gap: 12px; padding: 17px 22px 19px; border-top: 1px solid var(--line); }
+.project-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.project-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+}
+.project-option span {
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+  height: 22px;
+  border-radius: 50%;
+  color: #345745;
+  background: #edf2e9;
+  font-size: 11px;
+}
+.project-option:hover, .project-option[aria-pressed="true"] { background: #eef5e8; border-color: #a4b99e; }
+.project-option[data-restored="true"] span { background: #37684e; color: #fff; }
+.project-detail { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.project-detail h3 { margin: 0 0 3px; font-size: 15px; }
+.project-detail p, .restoration-hint { margin: 0; color: var(--muted); font-size: 12px; }
+#restoration-feedback { color: var(--green); }
+#restoration-feedback:empty { display: none; }
 .world-details {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(158px, 30%);
@@ -170,6 +223,10 @@ dialog textarea { resize: vertical; }
   .panel { padding: 13px; }
   .world { padding: 0; }
   .world-heading, .world-details, .timer { padding: 10px 13px; }
+  .restoration-board { padding: 12px 13px; }
+  .project-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-detail { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .world-pin { width: 29px; height: 29px; }
   .world-details { grid-template-columns: 1fr; }
   .timer-readout { flex-basis: 100%; }
   .chart { gap: 2px; }

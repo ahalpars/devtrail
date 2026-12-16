@@ -171,8 +171,11 @@ function render() {
   renderSummary();
   renderChart();
   renderEntries();
-  const workMinutes = entries.reduce((total, entry) => total + (entry.sample ? 0 : entry.minutes), 0);
-  renderRestoration(workMinutes);
+  renderRestoration(restorationMinutes(entries));
+}
+
+function restorationMinutes(records) {
+  return records.reduce((total, entry) => total + (entry.sample ? 0 : entry.minutes), 0);
 }
 
 function showFormError(message) {
@@ -216,6 +219,7 @@ form.addEventListener("submit", (event) => {
     status: data.get("status"),
     notes: data.get("notes").trim(),
   };
+  if (entries.some(({ id, sample }) => id === editingId && sample)) entry.sample = true;
   const next = entries.some(({ id }) => id === entry.id)
     ? entries.map((item) => item.id === entry.id ? entry : item)
     : [...entries, entry];
@@ -365,9 +369,11 @@ window.addEventListener("storage", (event) => {
     timer = loadTimer();
     renderTimer();
   }
+  if (event.key === restorationKey) renderRestoration(restorationMinutes(entries));
 });
 updateNav();
 byId("today").textContent = todayFormat.format(new Date());
+initializeRestoration(() => restorationMinutes(loadEntries()));
 render();
 renderTimer();
 setInterval(renderTimer, 250);

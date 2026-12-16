@@ -15,6 +15,7 @@ To publish it as a GitHub Pages demo, push this folder to a repository. In the r
 - Add, edit, and delete entries with a project, date, duration, status, and optional notes.
 - Start or pause a focus timer, then send the elapsed time to the entry form. A running timer survives a page reload.
 - Restore Riverbend as your logged time reaches 25, 75, 150, and 250 minutes. Each milestone changes the illustration. Progress reflects your saved work entries and excludes sample entries.
+- Earn one restoration credit per 25 minutes of logged work. Spend credits in any order on Orchard Park, the Footbridge, the Reed Beds, and the Night Market. Completed projects stay on the map if you edit your log. The credit balance still reflects the log, so shortened or deleted entries can delay the next purchase.
 - See all-time totals and a daily chart for the last seven calendar days.
 - Search titles, project names, and notes, or filter by status.
 - Export all entries as a UTF-8 CSV.
