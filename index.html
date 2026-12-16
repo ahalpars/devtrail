@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#182822">
   <meta name="description" content="A local-first work journal for developers.">
   <title>Devtrail — Developer work journal</title>
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="world.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="world-3d.js?v=4" defer></script>
+  <script src="world.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,6 +41,15 @@
         </header>
         <div class="world-map">
           <canvas id="world-scene" width="1000" height="320" aria-hidden="true"></canvas>
+          <canvas id="world-3d" tabindex="0" aria-label="3D Riverbend map" aria-describedby="world-map-help" hidden></canvas>
+          <div class="world-camera" id="world-camera" role="group" aria-label="3D camera controls" hidden>
+            <button id="world-left" type="button" aria-label="Rotate left">↶</button>
+            <button id="world-right" type="button" aria-label="Rotate right">↷</button>
+            <button id="world-zoom-out" type="button" aria-label="Zoom out">−</button>
+            <button id="world-zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button id="world-reset-view" type="button" aria-label="Reset view">⌂</button>
+          </div>
+          <p id="world-map-help" class="world-map-help" hidden>Drag to orbit · Arrow keys rotate · + / − zoom</p>
           <button id="pin-park" class="world-pin" type="button" aria-label="Select Orchard Park" tabindex="-1" style="--x: 11%; --y: 68%">1</button>
           <button id="pin-bridge" class="world-pin" type="button" aria-label="Select Footbridge" tabindex="-1" style="--x: 60%; --y: 63%">2</button>
           <button id="pin-wetland" class="world-pin" type="button" aria-label="Select Reed Beds" tabindex="-1" style="--x: 78%; --y: 79%">3</button>

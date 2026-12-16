@@ -82,8 +82,60 @@ h1 span { color: #477a54; }
 .world-heading { padding: 17px 22px 13px; }
 #world-scene { display: block; width: 100%; height: auto; aspect-ratio: 25 / 8; background: #d2c4a5; }
 .world-map { position: relative; }
+.world-map:has(#world-3d:not([hidden])) {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 52% 38%, #e6f0e2 5%, #d4e4d9 66%, #c1d4ca 100%);
+}
+#world-3d {
+  display: block;
+  width: 100%;
+  height: clamp(295px, 46vw, 505px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+#world-3d:active { cursor: grabbing; }
+#world-3d:focus-visible { outline-offset: -4px; }
+.world-camera {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #a9bcb2;
+  border-radius: 11px;
+  background: #f6faf5;
+  box-shadow: 0 2px 8px #1c3a2b20;
+}
+.world-camera button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #234435;
+  font: 700 19px/1 system-ui, sans-serif;
+}
+.world-camera button:hover { background: #e3eee1; }
+.world-map-help {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f4f9f2;
+  color: #294a3a;
+  font-size: 11px;
+  pointer-events: none;
+}
 .world-pin {
   position: absolute;
+  z-index: 2;
   left: var(--x);
   top: var(--y);
   display: grid;

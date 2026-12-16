@@ -116,6 +116,7 @@ function renderRestoration(minutes) {
   }
   renderProjects(minutes, built);
   drawRiverbend(document.getElementById("world-scene").getContext("2d"), level, built);
+  renderRiverbend3d(level, built);
 }
 
 function drawRiverbend(ctx, level, built) {
