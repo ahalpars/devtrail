@@ -84,7 +84,8 @@ h1 span { color: #477a54; }
 .world-map { position: relative; }
 .world-map:has(#world-3d:not([hidden])) {
   isolation: isolate;
-  background: radial-gradient(ellipse at 52% 38%, #e6f0e2 5%, #d4e4d9 66%, #c1d4ca 100%);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 48% 29%, #f7f5df 2%, #dce6d1 56%, #b9d1c7 100%);
 }
 #world-3d {
   display: block;
@@ -101,11 +102,10 @@ h1 span { color: #477a54; }
   top: 12px;
   right: 12px;
   display: flex;
-  gap: 2px;
-  padding: 4px;
-  border: 1px solid #a9bcb2;
-  border-radius: 11px;
-  background: #f6faf5;
+  padding: 3px;
+  border: 1px solid #9fb6aa;
+  border-radius: 10px;
+  background: #f7faf4;
   box-shadow: 0 2px 8px #1c3a2b20;
 }
 .world-camera button {
