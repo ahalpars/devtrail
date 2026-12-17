@@ -13,6 +13,7 @@ To publish it as a GitHub Pages demo, push this folder to a repository. In the r
 ## Features
 
 - Add, edit, and delete entries with a project, date, duration, status, and optional notes.
+- Add tasks to a checklist and check or uncheck them as you work. Tasks and their completion state are saved in your browser.
 - Start or pause a focus timer, then send the elapsed time to the entry form. A running timer survives a page reload.
 - Restore Riverbend as your logged time reaches 25, 75, 150, and 250 minutes. Each milestone changes the illustration. Progress reflects your saved work entries and excludes sample entries.
 - Hold the left mouse button and drag to rotate the 3D neighborhood. Scroll over the map to zoom. With the map focused, the arrow keys rotate it and plus or minus changes the zoom. Browsers without WebGL show the illustrated map.

@@ -238,6 +238,26 @@ input, select, textarea { min-width: 0; border: 1px solid #cfd8cf; border-radius
 .demo button { padding: 0; border: 0; background: none; color: var(--green); text-decoration: underline; }
 .status { color: var(--green); font-size: 13px; margin: 0; }
 
+#tasks { scroll-margin-top: 14px; }
+.task-form { display: flex; gap: 8px; margin: 14px 0 4px; }
+.task-form input { width: 100%; }
+.task-list { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.task-row { border: 1px solid var(--line); border-radius: 9px; }
+.task-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 8px 11px;
+  cursor: pointer;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.task-check input { flex: 0 0 17px; width: 17px; height: 17px; margin: 0; accent-color: #36664c; }
+.task-check input:checked + span { color: var(--muted); text-decoration: line-through; }
+.task-empty, .task-error { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+.task-error { color: #783a2c; }
+
 dialog { width: min(465px, calc(100% - 26px)); max-height: calc(100% - 26px); padding: 21px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); box-shadow: 0 20px 65px #1728203d; }
 dialog::backdrop { background: #14251eb0; }
 dialog form { display: grid; gap: 7px; }
@@ -265,6 +285,8 @@ dialog textarea { resize: vertical; }
 
 @media (max-width: 500px) {
   main { padding: 23px 13px; }
+  .sidebar { flex-wrap: wrap; gap: 4px; }
+  .sidebar nav { flex-wrap: wrap; }
   .sidebar nav a { font-size: 12px; gap: 5px; }
   .sidebar nav a span { display: none; }
   .intro { flex-wrap: wrap; gap: 12px; margin-bottom: 17px; }

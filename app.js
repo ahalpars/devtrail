@@ -2,6 +2,7 @@
 
 const storageKey = "devtrail.entries.v1";
 const timerKey = "devtrail.timer.v1";
+const taskKey = "devtrail.tasks.v1";
 const statuses = { shipped: "Shipped", "in-progress": "In progress", blocked: "Blocked" };
 const dateFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
 const weekdayFormat = new Intl.DateTimeFormat("en", { weekday: "short" });
@@ -13,6 +14,7 @@ let editingId = null;
 let editorTimerId = null;
 let entries = loadEntries();
 let timer = loadTimer();
+let tasks = [];
 
 function localDate(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -38,6 +40,95 @@ function element(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+
+function readTasks() {
+  const saved = JSON.parse(localStorage.getItem(taskKey) ?? "[]");
+  if (!Array.isArray(saved)) throw new TypeError("Expected a task list");
+  return saved;
+}
+
+function renderTasks(focusId) {
+  let focusTarget;
+  let completed = 0;
+  const rows = tasks.map(({ id, title, done }) => {
+    if (done) completed++;
+    const row = element("li", "task-row");
+    const label = element("label", "task-check");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = done;
+    checkbox.addEventListener("change", () => {
+      const checked = checkbox.checked;
+      void updateTasks((current) => current.map((task) => task.id === id ? { ...task, done: checked } : task), id);
+    });
+    if (id === focusId) focusTarget = checkbox;
+    label.append(checkbox, element("span", "task-label", title));
+    row.append(label);
+    return row;
+  });
+  byId("task-list").replaceChildren(...rows);
+  byId("task-count").textContent = `${completed} of ${tasks.length} done`;
+  byId("task-empty").hidden = tasks.length > 0;
+  focusTarget?.focus({ preventScroll: true });
+}
+
+function taskError(message) {
+  const error = byId("task-error");
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+function refreshTasks() {
+  try {
+    tasks = readTasks();
+    taskError("");
+  } catch {
+    taskError("Could not read your saved tasks.");
+  }
+  renderTasks();
+}
+
+async function updateTasks(change, focusId) {
+  const save = () => {
+    const next = change(readTasks());
+    localStorage.setItem(taskKey, JSON.stringify(next));
+    tasks = next;
+  };
+  try {
+    const locks = globalThis.navigator?.locks;
+    if (locks) await locks.request(taskKey, save);
+    else save();
+  } catch {
+    taskError("Could not save your tasks in this browser.");
+    renderTasks(focusId);
+    return false;
+  }
+  taskError("");
+  renderTasks(focusId);
+  return true;
+}
+
+byId("task-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = byId("task-title");
+  const button = byId("task-add");
+  const title = input.value.trim();
+  if (button.disabled) return;
+  if (!title) {
+    taskError("Enter a task first.");
+    input.focus();
+    return;
+  }
+  button.disabled = true;
+  try {
+    const task = { id: globalThis.crypto.randomUUID(), title, done: false };
+    const saved = await updateTasks((current) => [...current, task]);
+    if (saved && input.value.trim() === title) input.value = "";
+    input.focus();
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function sampleEntries() {
   return [
@@ -352,7 +443,7 @@ byId("delete-entry").addEventListener("click", () => {
 });
 
 function updateNav() {
-  const section = ["#journal", "#world"].includes(location.hash) ? location.hash : "#overview";
+  const section = ["#journal", "#world", "#tasks"].includes(location.hash) ? location.hash : "#overview";
   for (const link of document.querySelectorAll(".sidebar nav a")) {
     if (link.hash === section) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -370,10 +461,12 @@ window.addEventListener("storage", (event) => {
     renderTimer();
   }
   if (event.key === restorationKey) renderRestoration(restorationMinutes(entries));
+  if (event.key === taskKey) refreshTasks();
 });
 updateNav();
 byId("today").textContent = todayFormat.format(new Date());
 initializeRestoration(() => restorationMinutes(loadEntries()));
 render();
 renderTimer();
+refreshTasks();
 setInterval(renderTimer, 250);

@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#182822">
   <meta name="description" content="A local-first work journal for developers.">
   <title>Devtrail — Developer work journal</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script src="world-3d.js?v=5" defer></script>
   <script src="world.js?v=5" defer></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,6 +19,7 @@
       <nav aria-label="Dashboard">
         <a href="#overview"><span aria-hidden="true">◫</span> Overview</a>
         <a href="#world"><span aria-hidden="true">✧</span> Riverbend</a>
+        <a href="#tasks"><span aria-hidden="true">✓</span> Tasks</a>
         <a href="#journal"><span aria-hidden="true">☷</span> Work log</a>
       </nav>
       <p class="local"><span aria-hidden="true"></span> Saved in this browser</p>
@@ -108,6 +109,21 @@
           <p class="range" id="chart-range">Last 7 days</p>
         </header>
         <div class="chart" id="chart" role="list" aria-label="Time logged over the last seven days"></div>
+      </section>
+
+      <section class="panel" id="tasks" aria-labelledby="tasks-title">
+        <header class="panel-heading">
+          <h2 id="tasks-title">Tasks</h2>
+          <p class="range" id="task-count" aria-live="polite">0 of 0 done</p>
+        </header>
+        <form id="task-form" class="task-form">
+          <label class="sr-only" for="task-title">New task</label>
+          <input id="task-title" type="text" placeholder="What do you need to do?" maxlength="120" required>
+          <button class="button primary" id="task-add" type="submit">Add task</button>
+        </form>
+        <ul class="task-list" id="task-list" aria-label="Task checklist"></ul>
+        <p class="task-empty" id="task-empty">Your checklist is empty.</p>
+        <p class="task-error" id="task-error" role="alert" hidden></p>
       </section>
 
       <section class="panel journal" id="journal" aria-labelledby="journal-title">
